@@ -15,6 +15,9 @@
   data, teacher models and checkpoints live
 - [[Incremental Next-Token Prediction]]: an idea. Grow the graph a token at a time (as iSAM does)
   and denoise ahead with noise rising with recency; its precedents and open questions
+- [[What Must Cross a Token Boundary]] compares shared regimes and explicit links on copy tasks (L6)
+- [[What Smoothing Does to a Token Chain]] derives the loss from composing noisy windows and
+  gives a clean-token message calculation for comparison (L7)
 
 ## 1b. Background
 
