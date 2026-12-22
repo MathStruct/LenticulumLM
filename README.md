@@ -103,9 +103,11 @@ To change both repositories at once, develop the local Lenticulum packages into 
 environment. This overrides the GitHub sources in the (untracked) manifest:
 
 ```julia
-Pkg.develop([PackageSpec(path = "../Lenticulum.jl"),
+Pkg.develop([PackageSpec(path = "../Lenticulum.jl/lib/Lenticulum.jl"),
+             PackageSpec(path = "../Lenticulum.jl/lib/ImplicitSolvers.jl"),
              PackageSpec(path = "../Lenticulum.jl/lib/LenticulumCore.jl"),
              PackageSpec(path = "../Lenticulum.jl/lib/Mycelium.jl"),
+             PackageSpec(path = "../Lenticulum.jl/lib/MyceliumLearning.jl"),
              PackageSpec(path = "../Lenticulum.jl/lib/VariationalDiffusion.jl")])
 ```
 
