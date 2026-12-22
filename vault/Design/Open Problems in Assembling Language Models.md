@@ -39,22 +39,35 @@ a decoding step, or the discrete learner of L3.
 ### L5. Messages instead of joint answers — **open**
 
 `token_marginals` enumerates all $V^u$ completions. Belief propagation on the chain of windows,
-with categorical beliefs as messages, would cost $O(L V^n)$ instead. It needs a window relation
-to produce a categorical message for one position given categorical beliefs on the others, which
-for continuous codes means integrating the relation over the codes of the other positions.
+with joint categorical messages over the $n-1$ tokens of each overlap, costs $O(L V^n)$
+for dense tables. Passing one marginal per token generally loses dependence. How to obtain
+these messages from a learned continuous window remains open.
 
-### L6. Long-range structure — **open**
+#### L5a. A reference calculation before training (open)
 
-A chain of windows is Markov of order $n - 1$. Longer dependencies need latent variables (segment
-summaries with relations between them) or other factor-graph structure than a chain. Which
-structure a corpus supports, and how the latent relations are trained, is open.
+Use the chain in [[sequence]] §3. Compare clean-token messages against enumeration for
+all three query directions, then add noisy observations and compare scores as in
+[[What Smoothing Does to a Token Chain]] §4. Record the largest discrepancy and runtime.
+This can run before L2 and supplies its control.
 
-### L7. Composition of learned relations at $t > 0$ — **open (shared with Lenticulum)**
+### L6. Long-range structure (open)
 
-Products of smoothed relations are not smoothed products. On Lenticulum's chain of learned curves
-the bias grows about linearly in the number of relations (`product.md` §4) and shrinks at lower
-noise levels. Over the length of a text this may dominate; correctors (MCMC at each level, as
-in Du et al.) or lower levels are the known remedies.
+Measure the predictive value of the prefix beyond the last $n-1$ tokens.
+[[What Must Cross a Token Boundary]] separates distance from the information required
+at a boundary. Which links to infer from text is open.
+
+#### L6a. A categorical baseline independent of L2 (open)
+
+Compare the local chain, a shared regime and aligned pairs on the three sources in
+[[What Must Cross a Token Boundary]] §4. Verify the known tables first, then fit the regime
+model. Report both joint and single-letter scores before moving to held-out documents.
+
+### L7. Composition of learned relations at $t > 0$ (open, shared with Lenticulum)
+
+[[What Smoothing Does to a Token Chain]] derives the exact joint KL loss for compatible
+noisy windows. Use L5a to separate composition error from fitting and decoding errors in
+L2. Check overlap consistency before applying the identity. How these errors affect
+long-text queries remains open.
 
 ### L8. Distilling a pretrained model — **moonshot**
 
@@ -79,7 +92,9 @@ costs. Depends on L2, and on L6 for revising the past's reading. See [[Increment
 | L3 | discrete implicit learner | open |
 | L4 | vocabulary scale | open |
 | L5 | messages instead of joint answers | open |
+| L5a | clean-token message and score reference | open, before L2 |
 | L6 | long-range structure | open |
+| L6a | regimes and aligned copies | open, independent of L2 |
 | L7 | composition at $t > 0$ | open, shared with Lenticulum |
 | L8 | distillation | moonshot |
 | L9 | incremental next-token prediction | an idea ([[Incremental Next-Token Prediction]]) |

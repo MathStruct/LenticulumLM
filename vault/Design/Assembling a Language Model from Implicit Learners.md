@@ -60,21 +60,20 @@ learner, where a query's answer is a fixed point of the denoiser's categorical p
 keep the relational interface with a discrete model. Lenticulum has nothing of the kind yet.
 
 **Joint answers or messages.** `token_marginals` enumerates every answer, $V^u$ of them for $u$
-free positions. A language model needs the per-position beliefs passed between windows instead:
-belief propagation on the chain, with categorical beliefs as messages. Pooling categorical beliefs
-is exact and cheap ([Categorical Belief](https://mathstruct.org/Lenticulum.jl/Factor-Graphs/Categorical-Belief)),
-but a window relation over continuous codes does not yet produce a categorical message for one
-position given messages on the others.
+free positions. For marginals on a chain, belief propagation can instead
+pass a joint categorical message over each overlap. For bigrams this is
+a single letter. For wider windows the letters in an overlap may be dependent.
+[[What Smoothing Does to a Token Chain]] §3 gives the calculation for a known clean chain.
+How to extract such messages from a learned continuous relation remains open.
 
-**Where long-range structure comes from.** A chain of windows is Markov of order $n-1$. Longer
-dependencies need wider windows (cost grows with $nV$) or latent variables: a summary of a
-segment as its own variable, with relations between summaries. That is a factor graph with
-latents, which Lenticulum's design supports and nothing here builds yet.
+**Where long-range structure comes from.** In a chain of windows, the immediately preceding $n-1$ tokens,
+when observed, screen off the earlier prefix. A shared regime or direct links between mentions
+can carry information across that boundary. [[What Must Cross a Token Boundary]] gives
+two tasks that distinguish these choices.
 
-**Composition is not free for learned windows.** The product of smoothed relations is not the
-smoothed product, so composing networks is approximate at every noise level (Lenticulum's
-*Language Models* §7). On a chain of learned curves the smoothing bias adds up roughly linearly
-in the length (`product.md` §4). How it behaves over hundreds of positions is open.
+**Composition of noisy windows.** Even exact noisy windows can lose dependence when
+assembled. [[What Smoothing Does to a Token Chain]] quantifies the loss for compatible
+windows. How it affects decoded predictions on learned text models remains open.
 
 **The moonshot.** In the end, distil a small open-weight language model into such a graph:
 relations between token sequences, with embeddings only at the input and output and per-position
