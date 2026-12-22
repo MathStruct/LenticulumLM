@@ -83,7 +83,7 @@ done
 # and links to other files in the repository go to GitHub.
 sed -e 's#](vault/\([^)]*\)\.md)#](\1)#' \
     -e 's#](docs/src/assets/\([^)]*\))#](https://raw.githubusercontent.com/MathStruct/LenticulumLM/master/docs/src/assets/\1)#' \
-    -e 's#](\(docs/[^)]*\|meta/[^)]*\))#](https://github.com/MathStruct/LenticulumLM/blob/master/\1)#' \
+    -e 's#](\(docs/[^)]*\|meta/[^)]*\|LICENSE\))#](https://github.com/MathStruct/LenticulumLM/blob/master/\1)#' \
     -e '/](https:/!s#%20#-#g' \
     "$ROOT/README.md" > "$CONTENT/README.md"
 
