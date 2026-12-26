@@ -2,20 +2,15 @@
 
 Everything these pages leave out (the design, the implementation notes with their
 difficulties, and an honest record of what does not work yet) lives in the project's
-**Obsidian vault**. It is rendered as a website, the front page of this one:
-
-```@eval
-using Markdown
-Markdown.parse("> **[Open the theory vault →](" * ENV["LENTICULUMLM_VAULT_URL"] * ")**")
-```
+**Obsidian vault**, which is the rest of this website. Its whole map is the **[[Map of Content]]**.
 
 ## What is in it
 
 | start at | for |
 |---|---|
-| *Assembling a Language Model from Implicit Learners* | the plan, and the decisions ahead |
-| *Open Problems in Assembling Language Models* | the roadmap, step by step, with the evidence for each |
-| *sequence*, *tokens* | the implementation notes beside `sequence.jl` and `tokens.jl` |
+| [[Assembling a Language Model from Implicit Learners]] | the plan, and the decisions ahead |
+| [[Open Problems in Assembling Language Models]] | the roadmap, step by step, with the evidence for each |
+| [[sequence]], [[tokens]] | the implementation notes beside `sequence.jl` and `tokens.jl` |
 
 The implicit learners, products, separators and beliefs these notes build on are explained in
 [Lenticulum's theory vault](https://mathstruct.org/Lenticulum.jl/), and the general

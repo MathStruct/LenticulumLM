@@ -17,7 +17,7 @@ CONTENT = Path(sys.argv[1]).resolve()
 
 
 def git(*args):
-    return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, check=True).stdout
+    return subprocess.run(["git", "-C", str(ROOT), "-c", "core.quotePath=false", *args], capture_output=True, text=True, check=True).stdout
 
 
 # the latest commit time of every path, from one pass over the history (newest first)
@@ -38,6 +38,10 @@ def source_of(rel: Path):
     parts = rel.parts
     if parts[0] == "lib" and len(parts) == 3:              # lib/<pkg>/<note>.md <- lib/<pkg>/src/<note>.md
         return Path("lib", parts[1], "src", parts[2])
+    if parts[:3] == ("api", "dev", "tutorials"):           # stage_api.py
+        return Path("docs", "literate", rel.stem + ".jl")
+    if parts[:2] == ("api", "dev"):
+        return Path("docs", "src", *parts[2:])
     if parts[0] == "src":
         return Path("src", *parts[1:])
     if rel == Path("README.md"):

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Render docs/src/refs.bib as the vault note vault/Bibliography.md.
 
-One bibliography serves both outputs: the Documenter docs read refs.bib through
-DocumenterCitations, and this script writes the same entries as an Obsidian note, so the
+One bibliography serves both outputs: the engine reads refs.bib for the
+citations, and this script writes the same entries as an Obsidian note, so the
 vault and the docs never disagree. Run from anywhere; docs/site/build.sh runs it before
 every vault build.  Usage: bib2vault.py [refs.bib] [Bibliography.md]
 """
