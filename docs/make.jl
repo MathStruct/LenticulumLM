@@ -1,5 +1,10 @@
-using Documenter
-using DocumenterCitations
+# The website: the vault, the API documentation and the tutorials, built by icosahedrite.
+#
+#   julia --project=docs docs/make.jl      # -> docs/vault-build/
+#
+# Julia is needed for one thing, to run the tutorials. The pages under docs/src/, written in
+# Documenter's syntax, and the docstrings are read by the engine (docs/site/build.sh, which can be
+# run alone and then shows the tutorials without their results).
 using Literate
 using SHA: sha1
 
@@ -55,7 +60,6 @@ restore(s) = replace(s, "(LITERATE-AT-" => "(@")
 
 rm(TUTORIALS; force = true, recursive = true)
 mkpath(TUTORIALS)
-tutorial_pages = String[]
 for file in sort(filter(endswith(".jl"), readdir(LITERATE)))
     name = splitext(file)[1]
     script = joinpath(LITERATE, file)
@@ -79,64 +83,8 @@ for file in sort(filter(endswith(".jl"), readdir(LITERATE)))
     end
     foreach(f -> cp(joinpath(cached, f), joinpath(TUTORIALS, f); force = true), readdir(cached))
     Literate.notebook(script, TUTORIALS; execute = false, preprocess = uncite)
-    push!(tutorial_pages, "tutorials/$(name).md")
 end
 
-using LenticulumLM
-
-# The site is mathstruct.org/LenticulumLM: the vault is its front page, and this API
-# documentation lives under api/ (deploydocs' `dirname`), api/dev/ for master. The pages link to
-# the vault through LENTICULUMLM_VAULT_URL.
-const SITE = "https://mathstruct.org/LenticulumLM"
-const VAULT_URL = "$(SITE)/"
-const API_URL = "$(SITE)/api/dev/"
-ENV["LENTICULUMLM_VAULT_URL"] = VAULT_URL
-
-# One bibliography for the docs and the vault (docs/site/bib2vault.py renders it there)
-const BIB = CitationBibliography(joinpath(@__DIR__, "src", "refs.bib"); style = :authoryear)
-
-makedocs(;
-    plugins = [BIB],
-    sitename = "LenticulumLM",
-    authors = "Daniel Boigk",
-    modules = [LenticulumLM],
-    format = Documenter.HTML(;
-        canonical = "https://mathstruct.org/LenticulumLM/api/dev",
-        edit_link = "master",
-        assets = String[],
-    ),
-    pages = [
-        "Home" => "index.md",
-        "Getting started" => "getting-started.md",
-        "Tutorials" => tutorial_pages,
-        "Theory vault" => "theory.md",
-        "References" => "references.md",
-        "API" => "packages/lenticulumlm.md",
-    ],
-    # Docstrings cite the Obsidian vault with [[wiki links]] and reference notes that are not
-    # part of this site. Those are deliberate: the theory lives in `vault/`, not here.
-    checkdocs = :exports,
-    warnonly = [:missing_docs, :cross_references],
-)
-
-# --- The Obsidian vault, rendered with Quartz, at the front of the site -------------------
-# `docs/site/build.sh` builds the vault into docs/vault-build/, outside docs/build/, so that
-# deploydocs does not ship a second copy of it; the Docs workflow deploys it to the site's root
-# (docs/site/deploy_vault.sh), which also turns the old dev/ addresses into redirects. It needs
-# Node ≥ 22; without `npx` the API docs build alone.
-let script = joinpath(@__DIR__, "site", "build.sh")
-    if Sys.which("npx") === nothing
-        @warn "npx not found — skipping the theory vault (docs/site/build.sh). The API docs are unaffected."
-    else
-        @info "Building the theory vault with Quartz"
-        withenv("VAULT_BASEURL" => "mathstruct.org/LenticulumLM", "VAULT_API_URL" => API_URL) do
-            run(`$script`)
-        end
-    end
-end
-
-deploydocs(;
-    repo = "github.com/MathStruct/LenticulumLM",
-    dirname = "api",
-    devbranch = "master",
-)
+# --- The site: mathstruct.org/LenticulumLM ---------------------------------------------------
+# The Docs workflow deploys it (docs/site/deploy_vault.sh). Needs Node ≥ 22.18.
+run(`$(joinpath(@__DIR__, "site", "build.sh"))`)

@@ -64,7 +64,7 @@ The repository mirrors Lenticulum.jl's:
 | `src/` | the package; an implementation note (`.md`) beside each `.jl` file |
 | `test/` | the test suite, against closed forms |
 | `vault/` | the Obsidian vault: design, roadmap, bibliography ([Start Here](vault/Start%20Here.md)) |
-| `docs/` | Documenter pages, Literate tutorials, and the Quartz build of the vault (`docs/site/`) |
+| `docs/` | the API pages in Documenter's syntax, Literate tutorials, and the icosahedrite build of the site (`docs/site/`) |
 | `flake.nix` | the development shells: every tool the experiments need |
 | `experiments/` | one directory per experiment, each with its own environment (planned) |
 

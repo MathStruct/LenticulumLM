@@ -1,6 +1,4 @@
 [deps]
-Documenter = "e30172f5-a6a5-5a46-863b-614d45cd2de4"
-DocumenterCitations = "daee34ce-89f3-4625-b898-19384cb65244"
 ImplicitSolvers = "248397c0-0a23-4829-91d8-bb8f51737c30"
 Lenticulum = "80a378fd-9e01-49e8-9939-ada6559002ad"
 LenticulumCore = "1ac3b398-e9e9-400d-83fd-862c57ff485d"

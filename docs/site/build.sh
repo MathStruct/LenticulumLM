@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Build the Obsidian vault into a static site with icosahedrite, next to the Documenter site.
+# Build the Obsidian vault into a static site with icosahedrite,
+# with the API documentation and the tutorials (docs/src, docs/literate) under api/dev/.
 #
 #   docs/site/build.sh               # -> docs/vault-build/
 #   docs/site/build.sh --serve       # local preview on http://localhost:8080
@@ -13,8 +14,7 @@
 #   docs/vault-build/               output — deployed as the site's front page by
 #                                   docs/site/deploy_vault.sh
 #
-# Environment (set by docs/make.jl): VAULT_BASEURL (default mathstruct.org/LenticulumLM) and
-# VAULT_API_URL (where the API docs are; default <site>/api/dev/).
+# Environment: VAULT_BASEURL (default mathstruct.org/LenticulumLM).
 #
 # The vault is the whole repository (see "vault/Start Here.md"), but its notes live in two places:
 # vault/ and the *.md files beside src/*.jl. The engine wants one content directory, so this script
@@ -26,7 +26,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 QUARTZ="$ROOT/docs/quartz"
 OUT="${VAULT_OUT:-$ROOT/docs/vault-build}"
-API_URL="${VAULT_API_URL:-https://mathstruct.org/LenticulumLM/api/dev/}"
+API_URL="https://${VAULT_BASEURL:-mathstruct.org/LenticulumLM}/api/dev/"
 SERVE=0
 [[ "${1:-}" == "--serve" ]] && SERVE=1
 
@@ -50,7 +50,7 @@ else
 fi
 # docs/site/ holds our site.config.ts and .tikz-cache/ (committed: the
 # rendered diagrams, keyed by content hash, so CI only renders new ones); mathstruct/site.sh
-# puts them in place. A preview build (docs/make.jl off master) sets VAULT_BASEURL, which
+# puts them in place. A preview build sets VAULT_BASEURL, which
 # site.config.ts reads.
 
 # --- 3. stage the vault ----------------------------------------------------------
@@ -65,6 +65,9 @@ python3 "$ROOT/docs/site/bib2cff.py" > /dev/null
 
 # the theory notes (meta/ is local working material, ignored by git and never published)
 cp -r "$ROOT/vault/." "$CONTENT/"
+
+# the API documentation and the tutorials
+python3 "$HERE/stage_api.py" "$CONTENT"
 
 # the implementation notes that sit beside the Julia source
 mkdir -p "$CONTENT/src" && cp "$ROOT"/src/*.md "$CONTENT/src/"
@@ -113,7 +116,7 @@ implementation, and what does not work yet.
 - **[[Map of Content]]**: every note, in reading order.
 - **[[Start Here]]**: how the vault is organised, its conventions, and how to read it in Obsidian.
 - **[[README]]**: the project pitch.
-- **[API documentation](@API@)**: the Julia package itself, built with Documenter.
+- **[API documentation](@API@)**: the Julia package itself, and the tutorial.
 - **[Lenticulum's vault](https://mathstruct.org/Lenticulum.jl/)** and the
   **[CT-ML wiki](https://mathstruct.org/CategoryTheory-ML-Wiki/)**: the theory this builds on.
 MD
@@ -153,6 +156,7 @@ if [[ $SERVE -eq 1 ]]; then
   exec "$QUARTZ/mathstruct/site.sh" "$HERE" "$CONTENT" "$OUT" --serve
 else
   "$QUARTZ/mathstruct/site.sh" "$HERE" "$CONTENT" "$OUT"
+  python3 "$HERE/redirects_api.py" "$OUT"
   echo ">> vault built into ${OUT#$ROOT/} ($(find "$OUT" -name '*.html' | wc -l) pages)"
   # KaTeX renders with throwOnError:false, so a bad formula becomes red text rather than a
   # failed build. Surface them here (e.g. \tag in a single-line $$...$$, which remark-math
